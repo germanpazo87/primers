@@ -3,170 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criba d'Eratòstenes Interactiva</title>
+    <title>Criba d'Eratòstenes Pro</title>
     <style>
         :root {
             --primary: #6366f1;
             --eliminated: #e2e8f0;
             --prime: #ec4899;
-            --text-muted: #94a3b8;
             --bg: #f8fafc;
         }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: #1e293b; padding: 20px; text-align: center; }
-        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #1e293b; padding: 20px; text-align: center; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
         
-        /* Controls */
-        .controls { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 25px; padding: 20px; background: #f1f5f9; border-radius: 12px; }
-        .control-group { display: flex; flex-direction: column; align-items: flex-start; }
-        label { font-size: 0.8rem; font-weight: bold; margin-bottom: 5px; color: #475569; }
-        input { padding: 8px; border: 2px solid #cbd5e1; border-radius: 6px; width: 80px; font-size: 16px; }
+        .controls { background: #f1f5f9; padding: 20px; border-radius: 12px; margin-bottom: 25px; display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start; }
+        .config-panel { text-align: left; border-right: 2px solid #cbd5e1; padding-right: 20px; }
+        .sieve-panel { text-align: left; }
         
-        .sieve-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-        button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
-        .btn-action { background: var(--primary); color: white; }
-        .btn-action:hover { background: #4f46e5; transform: translateY(-2px); }
-        .btn-solve { background: var(--prime); color: white; }
-        .btn-solve:hover { background: #db2777; }
-        .btn-reset { background: #64748b; color: white; }
-
-        /* Graella */
-        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 20px; perspective: 1000px; }
+        label { font-size: 0.8rem; font-weight: bold; color: #475569; display: block; margin-bottom: 5px; }
+        input { padding: 8px; border: 2px solid #cbd5e1; border-radius: 6px; width: 100px; font-size: 16px; margin-bottom: 10px; }
+        
+        .prime-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        button { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 0.85rem; }
+        .btn-prime { background: var(--primary); color: white; }
+        .btn-prime:hover { background: #4f46e5; transform: scale(1.05); }
+        .btn-solve { background: var(--prime); color: white; margin-top: 15px; width: 100%; font-size: 1rem; padding: 10px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 20px; }
         .cell { 
             aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; 
-            background: white; border: 2px solid #f1f5f9; border-radius: 8px; 
-            font-weight: bold; font-size: 1.1rem; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
+            background: white; border: 1px solid #e2e8f0; border-radius: 6px; 
+            font-weight: bold; font-size: 0.9rem; transition: all 0.3s;
         }
+        .cell.eliminated { background: var(--eliminated); color: #94a3b8; text-decoration: line-through; transform: scale(0.9); }
+        .cell.is-prime { background: #fdf2f8; border-color: var(--prime); color: var(--prime); box-shadow: 0 0 10px rgba(236,72,153,0.1); }
         
-        /* Estats de la criba */
-        .cell.eliminated { 
-            background: var(--eliminated); 
-            color: var(--text-muted); 
-            border-color: #cbd5e1; 
-            transform: scale(0.9);
-            text-decoration: line-through;
-        }
-        .cell.is-prime { 
-            background: #fdf2f8; 
-            border-color: var(--prime); 
-            color: var(--prime); 
-            box-shadow: 0 0 15px rgba(236, 72, 153, 0.2);
-            transform: scale(1.05);
-            z-index: 2;
-        }
-        .cell.highlight { animation: pulse 0.5s ease-in-out; }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); background: #818cf8; color: white; }
-            100% { transform: scale(1); }
-        }
-
-        .legend { margin-top: 25px; display: flex; justify-content: center; gap: 20px; font-size: 0.9rem; }
-        .legend-item { display: flex; align-items: center; gap: 6px; }
-        .dot { width: 12px; height: 12px; border-radius: 3px; }
+        .info-box { font-size: 0.85rem; color: #64748b; margin-top: 10px; background: #fffbeb; padding: 10px; border-radius: 6px; border: 1px solid #fde68a; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>Criba d'Eratòstenes</h1>
-        <p>Elimina els múltiples dels nombres primers per descobrir quins queden.</p>
-
-        <div class="controls">
-            <div class="control-group">
-                <label>Inici graella:</label>
-                <input type="number" id="startNum" value="1" min="1" oninput="resetGrid()">
+<div class="container">
+    <h1>Criba d'Eratòstenes Dinàmica</h1>
+    
+    <div class="controls">
+        <div class="config-panel">
+            <label>Inici (Max 9900):</label>
+            <input type="number" id="startNum" value="1" min="1" max="9900" oninput="updateAll()">
+            <div class="info-box" id="theoryBox">
+                Per aquest rang, ens cal provar prims fins al...
             </div>
-            
-            <div class="control-group">
-                <label>Accions manualment:</label>
-                <div class="sieve-buttons">
-                    <button class="btn-action" onclick="sift(2)">Múltiples de 2</button>
-                    <button class="btn-action" onclick="sift(3)">Múltiples de 3</button>
-                    <button class="btn-action" onclick="sift(5)">Múltiples de 5</button>
-                    <button class="btn-action" onclick="sift(7)">Múltiples de 7</button>
-                </div>
-            </div>
-
-            <div class="control-group">
-                <label>Finalitzar:</label>
-                <div class="sieve-buttons">
-                    <button class="btn-solve" onclick="showSolution()">Trobar Prims</button>
-                    <button class="btn-reset" onclick="resetGrid()">Reiniciar</button>
-                </div>
-            </div>
+            <button class="btn-solve" onclick="showSolution()">Trobar Solució</button>
+            <button style="margin-top:5px; width:100%; background:#64748b; color:white;" onclick="updateAll()">Reiniciar Graella</button>
         </div>
 
-        <div id="gridContainer" class="grid"></div>
-
-        <div class="legend">
-            <div class="legend-item"><div class="dot" style="background: var(--eliminated); border:1px solid #ccc"></div> Compost / Eliminat</div>
-            <div class="legend-item"><div class="dot" style="background: var(--prime);"></div> Nombre Prim</div>
+        <div class="sieve-panel">
+            <label>Elimina múltiples de:</label>
+            <div id="primeButtons" class="prime-buttons">
+                </div>
         </div>
     </div>
 
-    <script>
-        let numbers = [];
+    <div id="gridContainer" class="grid"></div>
+</div>
 
-        function resetGrid() {
-            const start = parseInt(document.getElementById('startNum').value) || 1;
-            const container = document.getElementById('gridContainer');
-            container.innerHTML = '';
-            numbers = [];
+<script>
+    let numbers = [];
 
-            for (let i = start; i < start + 100; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.id = 'n-' + i;
-                cell.innerText = i;
-                
-                // El número 1 no és prim ni compost, l'eliminem per defecte si apareix
-                if (i === 1) cell.classList.add('eliminated');
-                
-                container.appendChild(cell);
-                numbers.push(i);
+    // Lògica per saber si un número és prim (per generar els botons)
+    function checkPrime(n) {
+        if (n < 2) return false;
+        for (let i = 2; i <= Math.sqrt(n); i++) {
+            if (n % i === 0) return false;
+        }
+        return true;
+    }
+
+    function updateAll() {
+        let start = parseInt(document.getElementById('startNum').value) || 1;
+        if (start > 9900) { start = 9900; document.getElementById('startNum').value = 9900; }
+        
+        const end = start + 99;
+        const limit = Math.floor(Math.sqrt(end));
+        
+        // 1. Actualitzar teoria
+        document.getElementById('theoryBox').innerHTML = `Per cribrar fins al ${end}, cal eliminar múltiples dels prims fins al <b>${limit}</b>.`;
+
+        // 2. Generar botons de prims necessaris
+        const btnContainer = document.getElementById('primeButtons');
+        btnContainer.innerHTML = '';
+        for (let i = 2; i <= limit; i++) {
+            if (checkPrime(i)) {
+                const btn = document.createElement('button');
+                btn.className = 'btn-prime';
+                btn.innerText = i;
+                btn.onclick = () => sift(i);
+                btnContainer.appendChild(btn);
             }
         }
 
-        function sift(p) {
-            numbers.forEach(n => {
-                if (n > p && n % p === 0) {
-                    const el = document.getElementById('n-' + n);
-                    if (!el.classList.contains('eliminated')) {
-                        el.classList.add('highlight');
-                        setTimeout(() => {
-                            el.classList.remove('highlight');
-                            el.classList.add('eliminated');
-                        }, 400);
-                    }
-                }
-            });
+        // 3. Reiniciar Graella
+        const container = document.getElementById('gridContainer');
+        container.innerHTML = '';
+        numbers = [];
+        for (let i = start; i <= end; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.id = 'n-' + i;
+            cell.innerText = i;
+            if (i === 1) cell.classList.add('eliminated');
+            container.appendChild(cell);
+            numbers.push(i);
         }
+    }
 
-        function isPrime(n) {
-            if (n <= 1) return false;
-            for (let i = 2; i <= Math.sqrt(n); i++) {
-                if (n % i === 0) return false;
+    function sift(p) {
+        numbers.forEach(n => {
+            if (n > p && n % p === 0) {
+                document.getElementById('n-' + n).classList.add('eliminated');
             }
-            return true;
-        }
+        });
+    }
 
-        function showSolution() {
-            numbers.forEach(n => {
-                const el = document.getElementById('n-' + n);
-                if (isPrime(n)) {
-                    el.classList.remove('eliminated');
-                    el.classList.add('is-prime');
-                } else {
-                    el.classList.add('eliminated');
-                    el.classList.remove('is-prime');
-                }
-            });
-        }
+    function showSolution() {
+        numbers.forEach(n => {
+            const el = document.getElementById('n-' + n);
+            if (checkPrime(n)) {
+                el.classList.remove('eliminated');
+                el.classList.add('is-prime');
+            } else {
+                el.classList.add('eliminated');
+            }
+        });
+    }
 
-        // Inicialitzar
-        resetGrid();
-    </script>
+    updateAll();
+</script>
+
 </body>
 </html>
